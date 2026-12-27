@@ -16,6 +16,8 @@ En bas : la musique (graves). En haut : le message, invisible à l'oreille.
 
 ## Compiler
 
+**Télécharger :** [dernière version](https://github.com/glime32/spectrogramme-secret/releases/latest), déjà compilé pour Linux x86-64.
+
 ```sh
 make
 ./tests.sh     # cache des damiers, les fait réapparaître et vérifie chaque quart de l'image

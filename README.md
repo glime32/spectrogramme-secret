@@ -16,6 +16,8 @@ Bottom: the music (low frequencies). Top: the message, inaudible.
 
 ## Build
 
+**Download:** [latest release](https://github.com/glime32/spectrogramme-secret/releases/latest), built for Linux x86-64.
+
 ```sh
 make
 ./tests.sh     # hides checkerboards, reveals them and checks each quarter of the image
