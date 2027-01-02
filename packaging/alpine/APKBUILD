@@ -1,0 +1,28 @@
+# Contributor: glime32 <205535516+glime32@users.noreply.github.com>
+# Maintainer: glime32 <205535516+glime32@users.noreply.github.com>
+pkgname=spectrogramme-secret
+pkgver=1.0.1
+pkgrel=0
+pkgdesc="Hide a picture or a text in the spectrogram of a sound, and bring it back"
+url="https://github.com/glime32/spectrogramme-secret"
+arch="all"
+license="MIT"
+checkdepends="bash coreutils"
+source="$pkgname-$pkgver.tar.gz::https://github.com/glime32/spectrogramme-secret/archive/refs/tags/v$pkgver.tar.gz"
+
+build() {
+	make
+}
+
+check() {
+	make test
+}
+
+package() {
+	make install DESTDIR="$pkgdir" PREFIX=/usr
+	install -Dm644 LICENSE "$pkgdir"/usr/share/licenses/$pkgname/LICENSE
+}
+
+sha512sums="
+649d5e6c7bab5214ac625689dbc26e705d2891fb3d35832ea69548a8c7123edcca7623605fe3e4c77efafb75c47de7015819971abb439a0eabd0b0059d3686c5  $pkgname-$pkgver.tar.gz
+"

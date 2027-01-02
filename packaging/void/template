@@ -1,0 +1,17 @@
+# Template file for 'spectrogramme-secret'
+pkgname=spectrogramme-secret
+version=1.0.1
+revision=1
+build_style=gnu-makefile
+checkdepends="bash"
+short_desc="Hide a picture or a text in the spectrogram of a sound"
+maintainer="glime32 <205535516+glime32@users.noreply.github.com>"
+license="MIT"
+homepage="https://github.com/glime32/spectrogramme-secret"
+distfiles="https://github.com/glime32/spectrogramme-secret/archive/refs/tags/v${version}.tar.gz"
+checksum=a7412722759675406da4b027a4c618c6515e80479891134197b900cb946482dd
+make_check_target=test
+
+post_install() {
+	vlicense LICENSE
+}

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+	<maintainer type="person">
+		<email>205535516+glime32@users.noreply.github.com</email>
+		<name>glime32</name>
+	</maintainer>
+	<upstream>
+		<remote-id type="github">glime32/spectrogramme-secret</remote-id>
+	</upstream>
+</pkgmetadata>

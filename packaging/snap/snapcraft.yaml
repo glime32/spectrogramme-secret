@@ -1,0 +1,22 @@
+name: spectrogramme-secret
+base: core24
+version: "1.0.1"
+summary: Hide a picture or a text in the spectrogram of a sound
+description: |
+  Hides a picture or a text in the spectrogram of a sound, and brings it back.
+grade: stable
+confinement: strict
+license: MIT
+source-code: https://github.com/glime32/spectrogramme-secret
+
+apps:
+  spectrogramme-secret:
+    command: usr/bin/spectro
+    plugs: [home, removable-media]
+
+parts:
+  spectro:
+    plugin: make
+    source: https://github.com/glime32/spectrogramme-secret.git
+    source-tag: v1.0.1
+    make-parameters: [PREFIX=/usr]
