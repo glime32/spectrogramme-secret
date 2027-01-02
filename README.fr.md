@@ -16,7 +16,7 @@ En bas : la musique (graves). En haut : le message, invisible à l'oreille.
 
 ## Compiler
 
-**Télécharger :** [dernière version](https://github.com/glime32/spectrogramme-secret/releases/latest), déjà compilé pour Linux x86-64.
+**Télécharger :** [dernière version](https://github.com/glime32/spectrogramme-secret/releases/latest), déjà compilé pour Linux et Windows (x86-64). Avec `sudo make install`, la commande est `spectro` ; sous Windows, taper `spectro` au lieu de `./spectro` ci-dessous.
 
 ```sh
 make

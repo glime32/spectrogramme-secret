@@ -16,6 +16,12 @@
 #include <stdlib.h>
 #include <string.h>
 #include <strings.h>
+#ifdef _WIN32
+#include <windows.h>
+#include <shellapi.h>
+#endif
+
+#define VERSION "1.0.1"
 
 #ifndef M_PI
 #define M_PI 3.14159265358979323846
@@ -31,6 +37,32 @@ static void *alloue(size_t n) {
     if (!p) meurt("plus de mémoire", NULL);
     return p;
 }
+
+#ifdef _WIN32
+/* les chemins arrivent en UTF-8 (voir main), fopen les lirait en page de code ANSI */
+static FILE *ouvre(const char *chemin, const char *mode) {
+    static wchar_t large[32768];
+    wchar_t m[8];
+    if (!MultiByteToWideChar(CP_UTF8, 0, chemin, -1, large, 32768) || !MultiByteToWideChar(CP_UTF8, 0, mode, -1, m, 8))
+        return NULL;
+    return _wfopen(large, m);
+}
+
+static char **arguments_utf8(int *argc) {
+    wchar_t **w = CommandLineToArgvW(GetCommandLineW(), argc);
+    if (!w) meurt("ligne de commande illisible", NULL);
+    char **argv = alloue(sizeof *argv * (size_t)(*argc + 1));
+    for (int i = 0; i < *argc; i++) {
+        int n = WideCharToMultiByte(CP_UTF8, 0, w[i], -1, NULL, 0, NULL, NULL);
+        argv[i] = alloue((size_t)n);
+        WideCharToMultiByte(CP_UTF8, 0, w[i], -1, argv[i], n, NULL, NULL);
+    }
+    LocalFree(w);
+    return argv;
+}
+#else
+#define ouvre fopen
+#endif
 
 /* -1 si le fichier n'est pas positionnable (tube) */
 static long octets_restants(FILE *f) {
@@ -70,7 +102,7 @@ static int lit_entier_pnm(FILE *f) {
 
 /* PGM (P2, P5) ou PPM (P3, P6) -> niveaux de gris */
 static Image image_lit_pnm(const char *chemin) {
-    FILE *f = fopen(chemin, "rb");
+    FILE *f = ouvre(chemin, "rb");
     if (!f) meurt("impossible d'ouvrir l'image", chemin);
     char m[3] = {0};
     if (fread(m, 1, 2, f) != 2 || m[0] != 'P' || !strchr("2356", m[1]))
@@ -157,7 +189,7 @@ static void png_ecrit(const char *chemin, int w, int h, const uint8_t *gris) {
     }
     uint32_t adler = (b << 16) | a;
     *p++ = adler >> 24; *p++ = adler >> 16; *p++ = adler >> 8; *p++ = adler;
-    FILE *f = fopen(chemin, "wb");
+    FILE *f = ouvre(chemin, "wb");
     if (!f) meurt("impossible d'écrire", chemin);
     fwrite("\x89PNG\r\n\x1a\n", 1, 8, f);
     uint8_t ihdr[13] = {w >> 24, w >> 16, w >> 8, w, h >> 24, h >> 16, h >> 8, h, 8, 0, 0, 0, 0};
@@ -181,7 +213,7 @@ static void image_ecrit(const char *chemin, const Image *im) {
     }
     if (finit_par(chemin, ".png")) png_ecrit(chemin, im->w, im->h, g);
     else {
-        FILE *f = fopen(chemin, "wb");
+        FILE *f = ouvre(chemin, "wb");
         if (!f) meurt("impossible d'écrire", chemin);
         fprintf(f, "P5\n%d %d\n255\n", im->w, im->h);
         fwrite(g, 1, (size_t)im->w * im->h, f);
@@ -271,7 +303,7 @@ static uint32_t le32(const uint8_t *b) { return b[0] | b[1] << 8 | b[2] << 16 | 
 static uint16_t le16(const uint8_t *b) { return (uint16_t)(b[0] | b[1] << 8); }
 
 static Son wav_lit(const char *chemin) {
-    FILE *f = fopen(chemin, "rb");
+    FILE *f = ouvre(chemin, "rb");
     if (!f) meurt("impossible d'ouvrir le son", chemin);
     uint8_t h[12];
     if (fread(h, 1, 12, f) != 12 || memcmp(h, "RIFF", 4) || memcmp(h + 8, "WAVE", 4))
@@ -329,7 +361,7 @@ static Son wav_lit(const char *chemin) {
 }
 
 static void wav_ecrit(const char *chemin, const Son *s) {
-    FILE *f = fopen(chemin, "wb");
+    FILE *f = ouvre(chemin, "wb");
     if (!f) meurt("impossible d'écrire", chemin);
     uint32_t data_n = (uint32_t)(s->n * s->canaux * 2);
     uint8_t h[44];
@@ -487,6 +519,11 @@ static void aide(void) {
 }
 
 int main(int argc, char **argv) {
+#ifdef _WIN32
+    SetConsoleOutputCP(CP_UTF8);
+    argv = arguments_utf8(&argc);
+#endif
+    if (argc == 2 && (!strcmp(argv[1], "-V") || !strcmp(argv[1], "--version"))) { puts("spectro " VERSION); return 0; }
     if (argc < 2 || !strcmp(argv[1], "-h") || !strcmp(argv[1], "--aide")) { aide(); return argc < 2; }
     const char *mode = argv[1], *entree = NULL, *sortie = NULL, *texte = NULL, *dans = NULL;
     double fmin = -1, fmax = -1, duree = -1, debut = 0, gain = 0.05, dyn = 60;

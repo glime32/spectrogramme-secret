@@ -16,7 +16,7 @@ Bottom: the music (low frequencies). Top: the message, inaudible.
 
 ## Build
 
-**Download:** [latest release](https://github.com/glime32/spectrogramme-secret/releases/latest), built for Linux x86-64.
+**Download:** [latest release](https://github.com/glime32/spectrogramme-secret/releases/latest), built for Linux and Windows (x86-64). With `sudo make install`, the command is `spectro`; on Windows, type `spectro` instead of `./spectro` below.
 
 ```sh
 make
